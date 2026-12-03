@@ -44,9 +44,9 @@ jobs:
 
       - name: "Check out OpenMM source code"
         run: |
-          git clone https://github.com/openmm/openmm.git
+          git clone https://github.com/peastman/openmm.git
           cd openmm
-          git checkout $GIT_REVISION
+          git checkout macarch
           git apply ${{ github.workspace }}/devtools/patches/library_path.patch
 
       - name: "Configure build with CMake"
