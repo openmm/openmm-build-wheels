@@ -26,11 +26,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-python@v7
+      - uses: mamba-org/setup-micromamba@v1
         with:
-          python-version: ${{ matrix.python-version }}
+          environment-name: build-env
+          create-args: >-
+            python=${{ matrix.python-version }}
+          init-shell: bash
+#      - uses: actions/setup-python@v7
+#        with:
+#          python-version: ${{ matrix.python-version }}
 
       - name: "Install dependencies"
+        shell: bash -l {0}
         run: pip install -v -r devtools/requirements/${{ matrix.requirements }}.txt
 
       - name: "Install Homebrew"
@@ -50,6 +57,7 @@ jobs:
           git apply ${{ github.workspace }}/devtools/patches/library_path.patch
 
       - name: "Configure build with CMake"
+        shell: bash -l {0}
         run: |
           cd openmm
           mkdir build
@@ -57,12 +65,14 @@ jobs:
           cmake .. -DCMAKE_INSTALL_PREFIX=${HOME}/openmm-install
 
       - name: "Build OpenMM"
+        shell: bash -l {0}
         run: |
           cd openmm/build
           make -j4 install
           make -j4 PythonInstall
 
       - name: "Build wheel"
+        shell: bash -l {0}
         run: |
           cd openmm/build
           export ARCHFLAGS="-arch arm64"
@@ -86,6 +96,7 @@ jobs:
             --exclude libOpenMMRPMDMetal.dylib
 
       - name: "Test the wheel"
+        shell: bash -l {0}
         run: |
           set -x
           python -m venv "${HOME}/test_env"
